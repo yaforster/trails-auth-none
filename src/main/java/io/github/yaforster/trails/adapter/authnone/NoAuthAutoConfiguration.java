@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -32,12 +33,15 @@ public class NoAuthAutoConfiguration {
 
     @Bean
     TrailsAuthenticationRegistration noAuthRegistration() {
-        return new TrailsAuthenticationRegistration(
-                new AdapterId("none"), http -> http.csrf(AbstractHttpConfigurer::disable)
-                                                   .sessionManagement(session -> session.sessionCreationPolicy(
-                                                           SessionCreationPolicy.STATELESS))
-                                                   .addFilterBefore(new SharedIdentityFilter(SHARED_IDENTITY),
-                                                           AnonymousAuthenticationFilter.class),
+        AdapterId adapterId = new AdapterId("none");
+        SharedIdentityFilter identityFilter = new SharedIdentityFilter(SHARED_IDENTITY);
+        return new TrailsAuthenticationRegistration(adapterId, http -> configureSharedAccess(http, identityFilter),
                 _ -> SHARED_IDENTITY, TrailsAccessPolicy.UNRESTRICTED);
+    }
+
+    private void configureSharedAccess(HttpSecurity http, SharedIdentityFilter identityFilter) throws Exception {
+        http.csrf(AbstractHttpConfigurer::disable);
+        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.addFilterBefore(identityFilter, AnonymousAuthenticationFilter.class);
     }
 }
