@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class NoAuthCompositionTest {
+    @org.junit.jupiter.api.DisplayName("Should reject another authentication provider even when primary")
     @Test
     void shouldRejectAnotherAuthenticationProvider_evenWhenPrimary() {
         new ApplicationContextRunner().withUserConfiguration(NoAuthTestApplication.class, OtherProvider.class)

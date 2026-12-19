@@ -33,7 +33,8 @@ class NoAuthTestApplication {
     TrailsPersistenceRegistration persistence(UserProfileService profiles) {
         return new TrailsPersistenceRegistration(new AdapterId("fixture-persistence"),
                 new TrailsPersistenceRegistration.Ports(mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
-                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), profiles));
+                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), profiles,
+                        mock()));
     }
 
     @Bean

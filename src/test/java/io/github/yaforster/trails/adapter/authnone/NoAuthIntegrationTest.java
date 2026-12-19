@@ -25,6 +25,7 @@ class NoAuthIntegrationTest {
     @Autowired
     private UserProfileService profiles;
 
+    @org.junit.jupiter.api.DisplayName("Should retain shared identity during async execution and redispatch")
     @Test
     void shouldRetainSharedIdentity_duringAsyncExecutionAndRedispatch() throws Exception {
         org.springframework.test.web.servlet.MvcResult result = http.perform(get("/api/async"))
@@ -35,6 +36,7 @@ class NoAuthIntegrationTest {
             .andExpect(content().string("803e31d2-04dd-4c20-9ab7-9861a753f497"));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should allow every role protected operation without credentials or CSRF")
     @ParameterizedTest
     @CsvSource({"POST,/api/manage", "GET,/api/test-data", "POST,/api/execute", "DELETE,/user/manage",
             "POST,/api/report"})
@@ -43,6 +45,7 @@ class NoAuthIntegrationTest {
             .andExpect(status().isOk());
     }
 
+    @org.junit.jupiter.api.DisplayName("Should use shared identity even with unusable credentials")
     @ParameterizedTest
     @CsvSource({"Bearer invalid", "Basic invalid"})
     void shouldUseSharedIdentity_evenWithUnusableCredentials(String authorization) throws Exception {
@@ -52,6 +55,7 @@ class NoAuthIntegrationTest {
             .andExpect(jsonPath("$.links.update.method").value("PUT"));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should expose shared profile without login")
     @Test
     void shouldExposeSharedProfile_withoutLogin() throws Exception {
         http.perform(get("/user/profile"))
@@ -59,6 +63,7 @@ class NoAuthIntegrationTest {
             .andExpect(jsonPath("$.userId").value("803e31d2-04dd-4c20-9ab7-9861a753f497"));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should delete shared avatar without login")
     @Test
     void shouldDeleteSharedAvatar_withoutLogin() throws Exception {
         http.perform(delete("/user/profile/avatar"))
@@ -66,6 +71,7 @@ class NoAuthIntegrationTest {
         verify(profiles).deleteProfilePicture(UUID.fromString("803e31d2-04dd-4c20-9ab7-9861a753f497"));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should advertise unrestricted access and profiles")
     @Test
     void shouldAdvertiseUnrestrictedAccessAndProfiles() throws Exception {
         http.perform(get("/api/capabilities"))
@@ -74,6 +80,7 @@ class NoAuthIntegrationTest {
             .andExpect(jsonPath("$[?(@.name == 'USER_FEATURES_ACTIVE')].value").value("true"));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should preserve request validation")
     @Test
     void shouldPreserveRequestValidation() throws Exception {
         http.perform(put("/user/profile").contentType("application/json")
@@ -81,6 +88,7 @@ class NoAuthIntegrationTest {
             .andExpect(status().isBadRequest());
     }
 
+    @org.junit.jupiter.api.DisplayName("Should clear request identity after processing")
     @Test
     void shouldClearRequestIdentity_afterProcessing() throws Exception {
         http.perform(get("/user/profile"))
@@ -89,6 +97,7 @@ class NoAuthIntegrationTest {
                                         .getAuthentication()).isNull();
     }
 
+    @org.junit.jupiter.api.DisplayName("Should allow browser preflight")
     @Test
     void shouldAllowBrowserPreflight() throws Exception {
         http.perform(options("/api/manage").header("Origin", "http://localhost:4200")
