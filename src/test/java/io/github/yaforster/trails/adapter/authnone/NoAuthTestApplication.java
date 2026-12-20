@@ -1,21 +1,28 @@
 package io.github.yaforster.trails.adapter.authnone;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.app.services.CapabilityContribution;
 import io.github.yaforster.trails.app.services.CapabilityContributor;
 import io.github.yaforster.trails.app.services.UserProfileService;
 import io.github.yaforster.trails.core.CapabilityLabel;
 import io.github.yaforster.trails.core.user.UserProfile;
-import io.github.yaforster.trails.sdk.composition.*;
+import io.github.yaforster.trails.sdk.composition.AdapterId;
+import io.github.yaforster.trails.sdk.composition.TrailsBrowserRegistration;
+import io.github.yaforster.trails.sdk.composition.TrailsPersistenceRegistration;
+import io.github.yaforster.trails.sdk.composition.TrailsPrintingRegistration;
 import java.util.List;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
@@ -24,8 +31,8 @@ class NoAuthTestApplication {
     @Bean
     UserProfileService profiles() {
         UserProfileService profiles = mock();
-        when(profiles.getOrCreateProfile(any())).thenAnswer(
-                call -> new UserProfile(call.getArgument(0), null, null, null, null, false));
+        when(profiles.getOrCreateProfile(any()))
+                .thenAnswer(call -> new UserProfile(call.getArgument(0), null, null, null, null, false));
         return profiles;
     }
 
@@ -57,8 +64,8 @@ class NoAuthTestApplication {
         @GetMapping("/api/async")
         java.util.concurrent.Callable<String> async() {
             return () -> org.springframework.security.core.context.SecurityContextHolder.getContext()
-                                                                                        .getAuthentication()
-                                                                                        .getName();
+                    .getAuthentication()
+                    .getName();
         }
 
         @PostMapping("/api/manage")
